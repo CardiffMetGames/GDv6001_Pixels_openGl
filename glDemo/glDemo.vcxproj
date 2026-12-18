@@ -198,6 +198,8 @@
   <ItemGroup>
     <None Include="Assets\Shaders\flatColour.frag" />
     <None Include="Assets\Shaders\flatColour.vert" />
+    <None Include="Assets\Shaders\sprite2d .frag" />
+    <None Include="Assets\Shaders\sprite2d.vert" />
     <None Include="Assets\Shaders\texture-directional.frag" />
     <None Include="Assets\Shaders\texture-directional.vert" />
   </ItemGroup>

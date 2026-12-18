@@ -207,5 +207,11 @@
     <None Include="Assets\Shaders\flatColour.vert">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Assets\Shaders\sprite2d.vert">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\sprite2d .frag">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>
