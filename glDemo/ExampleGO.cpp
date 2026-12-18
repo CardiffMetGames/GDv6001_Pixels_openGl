@@ -7,6 +7,7 @@
 
 ExampleGO::ExampleGO()
 {
+	m_RP = RP_OPAQUE;
 }
 
 ExampleGO::~ExampleGO()

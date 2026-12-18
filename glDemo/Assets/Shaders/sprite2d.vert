@@ -1,14 +1,16 @@
-#version 430 core
-layout (location = 0) in vec3 aPos;
-layout (location = 2) in vec2 aTexCoord; // Check texture-directional.vert if UVs are location 1 or 2!
+#version 450 core
 
-out vec2 TexCoord;
+uniform mat4 modelMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 projMatrix;
 
-uniform mat4 model;
-uniform mat4 view;
-uniform mat4 projection;
+layout (location = 0) in vec3 vertexPos;
+layout (location = 2) in vec2 vertexTexCoord;
 
-void main() {
-    TexCoord = aTexCoord;
-    gl_Position = projection * view * model * vec4(aPos, 1.0);
+out vec2 texCoord;
+
+void main(void)
+{
+    texCoord = vertexTexCoord;
+    gl_Position = projMatrix * viewMatrix * modelMatrix * vec4(vertexPos, 1.0);
 }

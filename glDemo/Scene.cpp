@@ -314,7 +314,7 @@ void Scene::Init()
 	int count = 0;
 	for (list<Camera*>::iterator it = m_Cameras.begin(); it != m_Cameras.end(); ++it)
 	{
-		(*it)->Init(100, 100, this);// TODO: set correct screen sizes here
+		(*it)->Init(1280.0f, 720.0f, this);// TODO: set correct screen sizes here
 
 		//if a camera is called MAIN
 		//this will be the starting camera used

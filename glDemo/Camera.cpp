@@ -26,11 +26,13 @@ Camera::~Camera()
 /////////////////////////////////////////////////////////////////////////////////////
 void Camera::Init(float _screenWidth, float _screenHeight, Scene* _scene)
 {
-	//TODO: move the calculation of the Projection Matrix to Camera::Tick
-	// so that we can do the same rescaling of the aspect ratio to match the current window
 	float aspect_ratio = _screenWidth / _screenHeight;
-	m_projectionMatrix = glm::ortho(glm::radians(m_fov), aspect_ratio, m_near, m_far);
+	float halfHeight = 4.5f; // 9.0 units tall total (matches your 16x9 SIMBOX)
+	float halfWidth = halfHeight * aspect_ratio;
+
+	m_projectionMatrix = glm::ortho(-halfWidth, halfWidth, -halfHeight, halfHeight, m_near, m_far);
 }
+
 
 /////////////////////////////////////////////////////////////////////////////////////
 // Update() - 

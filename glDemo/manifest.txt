@@ -48,16 +48,11 @@ AMB: 0.2 0.2 0.2
 DIR: 0.0 1.0 0.0
 }
 
-MODELS 2
+MODELS 1
 {
 TYPE: AI
-NAME: BEAST
-FILE: Assets\\beast\\beast.obj
-}
-{
-TYPE: AI
-NAME: SPHERE
-FILE: Assets\\gsphere.obj
+NAME: QUAD2D
+FILE: Assets\\quad2d.obj
 }
 
 TEXTURES 5
@@ -87,7 +82,7 @@ NAME: STARS2
 FILE: Assets\\Textures\\stars2.jpg
 }
 
-SHADERS 2
+SHADERS 3
 {
 NAME: FLAT
 VERTFILE: Assets\\Shaders\\flatColour.vert
@@ -98,27 +93,32 @@ NAME: TEXDIR
 VERTFILE: Assets\\Shaders\\texture-directional.vert
 FRAGFILE: Assets\\Shaders\\texture-directional.frag
 }
+{
+NAME: SPRITE2D
+VERTFILE: Assets\\Shaders\\sprite2d.vert
+FRAGFILE: Assets\\Shaders\\sprite2d.frag
+}
 
 GAMEOBJECTS 2
 {
 TYPE: EXAMPLE
-NAME: BEAST
-POS: 0.0 0.0 0.0
+NAME: SIMBOX
+POS: 0.0 0.0 -0.1
 ROT: 0.0 0.0 0.0
-SCALE: 1.0 1.0 1.0
-ROTINC: 0.0 0.1 0.001
-MODEL: BEAST
-TEXTURE: BEAST
-SHADER: TEXDIR
+SCALE: 16.0 9.0 1.0
+ROTINC: 0.0 0.0 0.0
+MODEL: QUAD2D
+TEXTURE: STARS
+SHADER: SPRITE2D
 }
 {
 TYPE: EXAMPLE
-NAME: PLANET
-POS: 4.0 4.0 4.0
-ROT: 0.0 0.0 0.0 
-SCALE: 1.0 1.0 1.0
-ROTINC: 0.0 0.2 0.0
-MODEL: SPHERE
-TEXTURE: ROCK
-SHADER: TEXDIR
+NAME: PLAYER
+POS: 0.0 0.0 0.0
+ROT: 0.0 0.0 0.0
+SCALE: 0.875 1.5 1.0
+ROTINC: 0.0 0.0 0.0
+MODEL: QUAD2D
+TEXTURE: SHIP
+SHADER: SPRITE2D
 }
