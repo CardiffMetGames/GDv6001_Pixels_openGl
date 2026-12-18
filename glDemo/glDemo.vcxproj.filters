@@ -120,6 +120,9 @@
     <ClInclude Include="SandSimGo.h">
       <Filter>Scene Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="PlayerGo.h">
+      <Filter>Scene Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -192,6 +195,9 @@
       <Filter>Scene Source Files</Filter>
     </ClCompile>
     <ClCompile Include="SandSimGO.cpp">
+      <Filter>Scene Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerGo.cpp">
       <Filter>Scene Source Files</Filter>
     </ClCompile>
   </ItemGroup>

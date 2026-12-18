@@ -3,6 +3,7 @@
 #include "ExampleGO.h"
 #include <assert.h>
 #include "SandSimGO.h"
+#include "PlayerGO.h"
 
 using std::string;
 
@@ -20,6 +21,10 @@ GameObject* GameObjectFactory::makeNewGO(string _type)
 	else if (_type == "SANDSIM")
 	{
 		return new SandSimGO();
+	}
+	else if (_type == "PLAYER")
+	{
+		return new PlayerGO();
 	}
 	else
 	{

@@ -11,8 +11,10 @@ public:
 
     void Init(Scene* _scene) override;
     void PreRender() override;
+    bool IsBoxBlocked(glm::vec2 worldCenter, glm::vec2 worldSize, bool stoneOnly = false) const;
 
-    // Element IDs (matching your Unity simulation)
+
+    // Elements
     static constexpr uint8_t EMPTY = 0;
     static constexpr uint8_t STONE = 1;
     static constexpr uint8_t SAND = 2;

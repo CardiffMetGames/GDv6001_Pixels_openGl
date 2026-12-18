@@ -3,6 +3,7 @@
 #include "Shader.h"
 #include <cstdlib>
 #include <algorithm>
+#include "helper.h"
 
 SandSimGO::SandSimGO()
 {
@@ -19,14 +20,14 @@ SandSimGO::~SandSimGO()
 
 void SandSimGO::Init(Scene* _scene)
 {
-    // Load shader and QUAD2D model (skip manifest texture since we generate our own)
+
     m_ShaderProg = _scene->GetShader(m_ShaderName)->GetProg();
     m_model = _scene->GetModel(m_ModelName);
 
     m_grid.resize(m_width * m_height, 0);
     m_rgbaBuffer.resize(m_width * m_height * 4, 255);
 
-    // Create crisp pixel-art OpenGL texture (GL_NEAREST)
+  
     glGenTextures(1, &m_simTextureID);
     glBindTexture(GL_TEXTURE_2D, m_simTextureID);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -43,7 +44,7 @@ void SandSimGO::Init(Scene* _scene)
 
 void SandSimGO::GenerateInitialStoneFloor()
 {
-    // Fill bottom 16 rows with mineral-speckled STONE, leaving the rest as dark AIR (EMPTY)
+ 
     int floorHeight = 16;
     for (int y = 0; y < m_height; y++)
     {
@@ -71,7 +72,7 @@ void SandSimGO::UploadGridToTexture()
         uint8_t mat = static_cast<uint8_t>(cell & 0xFFu);
         uint8_t life = static_cast<uint8_t>((cell >> 8) & 0xFFu);
 
-        uint8_t r = 14, g = 16, b = 20, a = 255; // Dark background AIR
+        uint8_t r = 14, g = 16, b = 20, a = 255;
 
         if (mat == STONE)
         {
@@ -92,8 +93,44 @@ void SandSimGO::UploadGridToTexture()
     glBindTexture(GL_TEXTURE_2D, m_simTextureID);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, m_width, m_height, GL_RGBA, GL_UNSIGNED_BYTE, m_rgbaBuffer.data());
 }
-
 void SandSimGO::PreRender()
 {
     ExampleGO::PreRender();
+
+    GLint loc;
+    if (Helper::SetUniformLocation(m_ShaderProg, "uFlipX", &loc))
+        glUniform1i(loc, 0);
+    if (Helper::SetUniformLocation(m_ShaderProg, "uFlipY", &loc))
+        glUniform1i(loc, 0);
 }
+
+bool SandSimGO::IsBoxBlocked(glm::vec2 worldCenter, glm::vec2 worldSize, bool stoneOnly) const
+{
+    if (m_grid.empty()) return false;
+
+ 
+    glm::vec2 localMin = (worldCenter - worldSize * 0.5f) - glm::vec2(m_pos.x, m_pos.y);
+    glm::vec2 localMax = (worldCenter + worldSize * 0.5f) - glm::vec2(m_pos.x, m_pos.y);
+
+    int rawMinX = static_cast<int>(std::floor(localMin.x * 16.0f + m_width * 0.5f));
+    int rawMaxX = static_cast<int>(std::floor(localMax.x * 16.0f + m_width * 0.5f));
+    int rawMinY = static_cast<int>(std::floor(localMin.y * 16.0f + m_height * 0.5f));
+    int rawMaxY = static_cast<int>(std::floor(localMax.y * 16.0f + m_height * 0.5f));
+
+
+    if (rawMinX < 0 || rawMaxX >= m_width || rawMinY < 0 || rawMaxY >= m_height)
+        return true;
+
+    for (int y = rawMinY; y <= rawMaxY; y++)
+    {
+        for (int x = rawMinX; x <= rawMaxX; x++)
+        {
+            uint8_t cell = static_cast<uint8_t>(m_grid[y * m_width + x] & 0xFFu);
+            if (stoneOnly ? (cell == STONE || cell == WOOD) : (cell == STONE || cell == WOOD || cell == SAND))
+                return true;
+        }
+    }
+
+    return false;
+}
+
