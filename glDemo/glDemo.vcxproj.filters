@@ -225,5 +225,29 @@
     <None Include="Assets\Shaders\sprite2d.frag">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Assets\Shaders\water.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\wood.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\fire.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\steam.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\smoke.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\acid.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\lighting.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\sand.comp">
+      <Filter>Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

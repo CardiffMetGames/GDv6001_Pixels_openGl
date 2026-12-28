@@ -200,12 +200,20 @@
     <Text Include="manifest.txt" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Assets\Shaders\acid.comp" />
+    <None Include="Assets\Shaders\fire.comp" />
     <None Include="Assets\Shaders\flatColour.frag" />
     <None Include="Assets\Shaders\flatColour.vert" />
+    <None Include="Assets\Shaders\lighting.comp" />
+    <None Include="Assets\Shaders\sand.comp" />
+    <None Include="Assets\Shaders\smoke.comp" />
     <None Include="Assets\Shaders\sprite2d.frag" />
     <None Include="Assets\Shaders\sprite2d.vert" />
+    <None Include="Assets\Shaders\steam.comp" />
     <None Include="Assets\Shaders\texture-directional.frag" />
     <None Include="Assets\Shaders\texture-directional.vert" />
+    <None Include="Assets\Shaders\water.comp" />
+    <None Include="Assets\Shaders\wood.comp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
