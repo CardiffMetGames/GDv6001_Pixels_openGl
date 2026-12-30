@@ -12,6 +12,8 @@ PlayerGO::PlayerGO()
     m_RP = RP_OPAQUE;
 }
 
+
+
 PlayerGO::~PlayerGO()
 {
     if (m_texIdle) glDeleteTextures(1, &m_texIdle);

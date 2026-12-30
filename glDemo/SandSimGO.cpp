@@ -3,6 +3,8 @@
 #include "Scene.h"
 #include "Shader.h"
 #include "helper.h"
+#include "CaveGenerator.h"
+#include "PlayerGo.h"
 #include <GLFW/glfw3.h>
 #include <fstream>
 #include <sstream>
@@ -10,6 +12,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <algorithm>
+
 
 SandSimGO::SandSimGO()
 {
@@ -70,9 +73,20 @@ void SandSimGO::Init(Scene* _scene)
     m_model = _scene->GetModel(m_ModelName);
     m_wand = dynamic_cast<WandGO*>(_scene->GetGameObject("WAND"));
 
+
     int totalCells = m_width * m_height;
     m_cpuGridCopy.resize(totalCells, 0);
-    GenerateInitialStoneFloor();
+
+    CaveGenerator caveGen;
+    glm::vec2 safeSpawn = caveGen.GenerateCaves(m_cpuGridCopy, m_width, m_height, glm::vec2(m_pos.x, m_pos.y));
+
+    PlayerGO* playerObj = dynamic_cast<PlayerGO*>(_scene->GetGameObject("PLAYER"));
+    if (playerObj != nullptr)
+    {
+        playerObj->SetPosition2D(safeSpawn);
+    }
+
+
 
 
     glGenBuffers(1, &m_gridSSBO);

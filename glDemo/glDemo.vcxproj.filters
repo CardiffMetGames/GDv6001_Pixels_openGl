@@ -126,6 +126,9 @@
     <ClInclude Include="WandGO.h">
       <Filter>Scene Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="CaveGenerator.h">
+      <Filter>Scene Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -204,6 +207,9 @@
       <Filter>Scene Source Files</Filter>
     </ClCompile>
     <ClCompile Include="WandGO.cpp">
+      <Filter>Scene Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="CaveGenerator.cpp">
       <Filter>Scene Source Files</Filter>
     </ClCompile>
   </ItemGroup>

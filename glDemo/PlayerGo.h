@@ -17,6 +17,8 @@ public:
 
     glm::vec2 GetPosition2D() const { return glm::vec2(m_pos.x, m_pos.y); }
     void SetFacingLeft(bool left) { m_facingLeft = left; }
+    void SetPosition2D(glm::vec2 pos) { m_pos = glm::vec3(pos.x, pos.y, m_pos.z); }
+
 
 private:
     SandSimGO* m_sim = nullptr;
@@ -26,7 +28,7 @@ private:
     GLuint m_texAir = 0;
 
     glm::vec2 m_velocity = glm::vec2(0.0f);
-    glm::vec2 m_hitboxSize = glm::vec2(12.0f / 16.0f, 24.0f / 16.0f);
+    glm::vec2 m_hitboxSize = glm::vec2(7.0f / 16.0f, 14.0f / 16.0f);
 
     float m_moveSpeed = 5.5f;
     float m_jumpForce = 9.5f;
