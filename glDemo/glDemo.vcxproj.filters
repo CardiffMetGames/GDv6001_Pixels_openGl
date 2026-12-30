@@ -123,6 +123,9 @@
     <ClInclude Include="PlayerGo.h">
       <Filter>Scene Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="WandGO.h">
+      <Filter>Scene Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -200,6 +203,9 @@
     <ClCompile Include="PlayerGo.cpp">
       <Filter>Scene Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="WandGO.cpp">
+      <Filter>Scene Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <Text Include="manifest.txt">
@@ -247,6 +253,9 @@
       <Filter>Shaders</Filter>
     </None>
     <None Include="Assets\Shaders\sand.comp">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Assets\Shaders\grid_ops.comp">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>

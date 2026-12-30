@@ -1,0 +1,71 @@
+#version 450 core
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, binding = 0) buffer GridBuffer {
+    uint _Grid[];
+};
+
+layout(rgba16f, binding = 1) uniform readonly image2D _LightTexIn;
+layout(rgba16f, binding = 2) uniform writeonly image2D _LightTexOut;
+
+uniform uint _Width;
+uniform uint _Height;
+uniform ivec2 _WandPixelPos;
+uniform int _PassMode; 
+
+uint GetId(uint cell) { return cell & 0xFFu; }
+uint Idx(int x, int y) { return uint(y) * _Width + uint(x); }
+
+void main()
+{
+    if (gl_GlobalInvocationID.x >= _Width || gl_GlobalInvocationID.y >= _Height) return;
+
+    ivec2 px = ivec2(gl_GlobalInvocationID.xy);
+    uint mat = GetId(_Grid[Idx(px.x, px.y)]);
+
+    if (_PassMode == 0)
+    {
+      
+        vec3 light = vec3(0.22, 0.24, 0.30);
+
+        if (mat == 5u)      light = vec3(2.2, 1.1, 0.35);  //Fire
+        else if (mat == 8u) light = vec3(0.35, 1.8, 0.45); //Acid
+
+        // Wand crystal glow around player's wand tip
+        int dx = px.x - _WandPixelPos.x;
+        int dy = px.y - _WandPixelPos.y;
+        if (dx * dx + dy * dy <= 6)
+        {
+            light = max(light, vec3(0.6, 1.4, 1.7));
+        }
+
+        imageStore(_LightTexOut, px, vec4(light, 1.0));
+    }
+    else
+    {
+        float decay = 0.93;                        
+        if (mat == 3u)      decay = 0.88;         
+        else if (mat == 2u) decay = 0.72;           
+        else if (mat == 1u || mat == 4u) decay = 0.58; 
+
+        vec3 current = imageLoad(_LightTexIn, px).rgb;
+
+        ivec2 offsets[8] = ivec2[8](
+            ivec2(-1, 0), ivec2(1, 0), ivec2(0, -1), ivec2(0, 1),
+            ivec2(-1, -1), ivec2(1, -1), ivec2(-1, 1), ivec2(1, 1)
+        );
+
+        for (int i = 0; i < 8; i++)
+        {
+            ivec2 nPx = px + offsets[i];
+            if (nPx.x < 0 || nPx.x >= int(_Width) || nPx.y < 0 || nPx.y >= int(_Height)) continue;
+
+            float diagFalloff = (i >= 4) ? 0.96 : 1.0;
+            vec3 neighborLight = imageLoad(_LightTexIn, nPx).rgb * decay * diagFalloff;
+            current = max(current, neighborLight);
+        }
+
+        imageStore(_LightTexOut, px, vec4(current, 1.0));
+    }
+}
+

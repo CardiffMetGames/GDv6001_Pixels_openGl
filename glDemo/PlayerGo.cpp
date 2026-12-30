@@ -25,7 +25,7 @@ void PlayerGO::Init(Scene* _scene)
     m_model = _scene->GetModel(m_ModelName);
     m_sim = dynamic_cast<SandSimGO*>(_scene->GetGameObject("SIMBOX"));
 
-   //Model
+   
     m_texIdle = BuildRobeTexture({
         ".....MMMM.....", "....MMMMMM....", "...MMMMMMMM...", "..MMMMMMMMMM..",
         "..MMSSHHHHHH..", "..MMSSHHHHHH..", "..MMSSHHHHHH..", "...MSSHHHHH...",
@@ -70,11 +70,11 @@ GLuint PlayerGO::BuildRobeTexture(const std::vector<std::string>& rows)
             int idx = (y * w + x) * 4;
             switch (row[x])
             {
-            case 'M': pixels[idx] = 138; pixels[idx + 1] = 92;  pixels[idx + 2] = 168; pixels[idx + 3] = 255; break; // Purple robe
-            case 'S': pixels[idx] = 98;  pixels[idx + 1] = 62;  pixels[idx + 2] = 125; pixels[idx + 3] = 255; break; // Robe shadow
-            case 'H': pixels[idx] = 24;  pixels[idx + 1] = 18;  pixels[idx + 2] = 32;  pixels[idx + 3] = 255; break; // Dark hood face
-            case 'B': pixels[idx] = 235; pixels[idx + 1] = 190; pixels[idx + 2] = 65;  pixels[idx + 3] = 255; break; // Gold sash
-            case 'K': pixels[idx] = 235; pixels[idx + 1] = 195; pixels[idx + 2] = 165; pixels[idx + 3] = 255; break; // Hand
+            case 'M': pixels[idx] = 138; pixels[idx + 1] = 92;  pixels[idx + 2] = 168; pixels[idx + 3] = 255; break; 
+            case 'S': pixels[idx] = 98;  pixels[idx + 1] = 62;  pixels[idx + 2] = 125; pixels[idx + 3] = 255; break; 
+            case 'H': pixels[idx] = 24;  pixels[idx + 1] = 18;  pixels[idx + 2] = 32;  pixels[idx + 3] = 255; break; 
+            case 'B': pixels[idx] = 235; pixels[idx + 1] = 190; pixels[idx + 2] = 65;  pixels[idx + 3] = 255; break; 
+            case 'K': pixels[idx] = 235; pixels[idx + 1] = 195; pixels[idx + 2] = 165; pixels[idx + 3] = 255; break; 
             default:  pixels[idx + 3] = 0; break;
             }
         }
@@ -124,7 +124,10 @@ void PlayerGO::Tick(float _dt)
         MoveHorizontal(m_velocity.x * dt);
         MoveVertical(m_velocity.y * dt);
 
-     //Animation//
+    
+        m_sim->DisplaceSandFromBox(glm::vec2(m_pos.x, m_pos.y), m_hitboxSize);
+
+     
         if (!m_isGrounded)
         {
             m_texture = m_texAir;
@@ -207,7 +210,6 @@ void PlayerGO::MoveVertical(float deltaY)
         }
         else
         {
-            // Step down 1 pixel at a time until flush with the floor so there's no hover gap
             while (true)
             {
                 glm::vec2 stepPos = glm::vec2(m_pos.x, m_pos.y - PixelSize * 0.25f);
@@ -221,7 +223,6 @@ void PlayerGO::MoveVertical(float deltaY)
         }
     }
 
-    // Persistent ground check (1 sub-pixel below feet) so standing still never flickers m_isGrounded
     if (!m_isGrounded && m_velocity.y <= 0.0f)
     {
         glm::vec2 probeCenter = glm::vec2(m_pos.x, m_pos.y - PixelSize * 0.5f) - glm::vec2(0.0f, (m_hitboxSize.y - footHeight) * 0.5f);
@@ -232,5 +233,6 @@ void PlayerGO::MoveVertical(float deltaY)
         }
     }
 }
+
 
 

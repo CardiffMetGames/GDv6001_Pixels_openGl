@@ -168,6 +168,7 @@
     <ClInclude Include="stringHelp.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TextureLoader.h" />
+    <ClInclude Include="WandGO.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AIMesh.cpp" />
@@ -195,6 +196,7 @@
     <ClCompile Include="shader_setup.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="TextureLoader.cpp" />
+    <ClCompile Include="WandGO.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="manifest.txt" />
@@ -204,6 +206,7 @@
     <None Include="Assets\Shaders\fire.comp" />
     <None Include="Assets\Shaders\flatColour.frag" />
     <None Include="Assets\Shaders\flatColour.vert" />
+    <None Include="Assets\Shaders\grid_ops.comp" />
     <None Include="Assets\Shaders\lighting.comp" />
     <None Include="Assets\Shaders\sand.comp" />
     <None Include="Assets\Shaders\smoke.comp" />

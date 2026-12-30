@@ -1,0 +1,74 @@
+#version 450 core
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, binding = 0) buffer GridBuffer {
+    uint _Grid[];
+};
+
+uniform uint _Width;
+uniform uint _Height;
+uniform uint _Frame;
+uniform ivec2 _BlockOffset;
+
+uint GetId(uint cell) { return cell & 0xFFu; }
+uint GetLife(uint cell) { return (cell >> 8) & 0xFFu; }
+uint PackCell(uint id, uint life) { return (id & 0xFFu) | ((life & 0xFFu) << 8); }
+uint Idx(int x, int y) { return uint(y) * _Width + uint(x); }
+
+float RandFloat(int x, int y, uint salt)
+{
+    uint s = uint(x) + uint(y) * 374761393u + _Frame * 668265263u + salt * 1442695041u;
+    s ^= 2747636419u; s *= 2654435769u; s ^= s >> 16;
+    return float(s & 0x00FFFFFFu) / 16777216.0;
+}
+
+void main()
+{
+    int bx = int(gl_GlobalInvocationID.x) * 2 + _BlockOffset.x;
+    int by = int(gl_GlobalInvocationID.y) * 2 + _BlockOffset.y;
+    if (bx < 0 || by < 0 || bx + 1 >= int(_Width) || by + 1 >= int(_Height)) return;
+
+    for (int ly = 1; ly >= 0; ly--)
+    {
+        for (int lx = 0; lx <= 1; lx++)
+        {
+            int x = bx + lx;
+            int y = by + ly;
+            uint idx = Idx(x, y);
+            uint cell = _Grid[idx];
+            if (GetId(cell) != 7u) continue;
+
+            uint life = GetLife(cell);
+            if (life <= 1u)
+            {
+                _Grid[idx] = PackCell(0u, 0u);
+                continue;
+            }
+            _Grid[idx] = PackCell(7u, life - 1u);
+
+            if (ly == 0)
+            {
+                uint upIdx = Idx(x, by + 1);
+                if (GetId(_Grid[upIdx]) == 0u)
+                {
+                    uint tmp = _Grid[idx]; _Grid[idx] = _Grid[upIdx]; _Grid[upIdx] = tmp;
+                    continue;
+                }
+                int diagX = bx + (1 - lx);
+                uint diagIdx = Idx(diagX, by + 1);
+                if (GetId(_Grid[diagIdx]) == 0u)
+                {
+                    uint tmp = _Grid[idx]; _Grid[idx] = _Grid[diagIdx]; _Grid[diagIdx] = tmp;
+                    continue;
+                }
+            }
+
+            int sideX = bx + (1 - lx);
+            uint sideIdx = Idx(sideX, y);
+            if (GetId(_Grid[sideIdx]) == 0u && RandFloat(x, y, 2u) < 0.75)
+            {
+                uint tmp = _Grid[idx]; _Grid[idx] = _Grid[sideIdx]; _Grid[sideIdx] = tmp;
+            }
+        }
+    }
+}

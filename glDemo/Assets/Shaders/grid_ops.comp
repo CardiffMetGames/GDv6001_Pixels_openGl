@@ -1,0 +1,129 @@
+#version 450 core
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, binding = 0) buffer GridBuffer {
+    uint _Grid[];
+};
+
+layout(rgba8, binding = 0) uniform writeonly image2D _ResultTex;
+layout(rgba16f, binding = 1) uniform readonly image2D _LightTex;
+
+uniform uint _Width;
+uniform uint _Height;
+uniform uint _Frame;
+uniform int _OpMode;
+
+uniform ivec2 _BrushCenter;
+uniform int _BrushRadius;
+uniform uint _BrushMaterial;
+uniform ivec4 _PlayerBounds;
+
+uint GetId(uint cell) { return cell & 0xFFu; }
+uint GetLife(uint cell) { return (cell >> 8) & 0xFFu; }
+uint PackCell(uint id, uint life) { return (id & 0xFFu) | ((life & 0xFFu) << 8); }
+uint Idx(int x, int y) { return uint(y) * _Width + uint(x); }
+bool InBounds(int x, int y) { return x >= 0 && x < int(_Width) && y >= 0 && y < int(_Height); }
+
+uint Hash(uint s)
+{
+    s ^= 2747636419u; s *= 2654435769u;
+    s ^= s >> 16;     s *= 2654435769u;
+    s ^= s >> 16;     s *= 2654435769u;
+    return s;
+}
+
+float RandFloat(int x, int y, uint salt)
+{
+    uint h = Hash(uint(x) + uint(y) * 374761393u + _Frame * 668265263u + salt * 1442695041u);
+    return float(h & 0x00FFFFFFu) / 16777216.0;
+}
+
+void main()
+{
+    int x = int(gl_GlobalInvocationID.x);
+    int y = int(gl_GlobalInvocationID.y);
+    if (!InBounds(x, y)) return;
+
+    if (_OpMode == 0) // PaintBrush
+    {
+        int dx = x - _BrushCenter.x;
+        int dy = y - _BrushCenter.y;
+        if (dx * dx + dy * dy > _BrushRadius * _BrushRadius) return;
+
+        uint idx = Idx(x, y);
+        uint current = GetId(_Grid[idx]);
+
+        if (current == 0u || (_BrushMaterial == 5u && current == 4u))
+        {
+            uint life = 0u;
+            float r = RandFloat(x, y, 99u);
+
+            if (_BrushMaterial == 1u)      life = uint(r * 255.0);
+            else if (_BrushMaterial == 2u) life = uint(r * 255.0);
+            else if (_BrushMaterial == 5u) life = uint(35.0 + r * 40.0);
+            else if (_BrushMaterial == 6u) life = uint(140.0 + r * 80.0);
+            else if (_BrushMaterial == 7u) life = uint(80.0 + r * 70.0);
+            else if (_BrushMaterial == 8u) life = 4u;
+
+            _Grid[idx] = PackCell(_BrushMaterial, life);
+        }
+    }
+    else if (_OpMode == 1)
+    {
+        if (x < _PlayerBounds.x || x > _PlayerBounds.z || y < _PlayerBounds.y || y > _PlayerBounds.w)
+            return;
+
+        uint idx = Idx(x, y);
+        if (GetId(_Grid[idx]) != 2u) return; // SAND
+
+        int midX = (_PlayerBounds.x + _PlayerBounds.z) >> 1;
+        int sideX = (x <= midX) ? (_PlayerBounds.x - 1) : (_PlayerBounds.z + 1);
+
+        if (InBounds(sideX, y) && GetId(_Grid[Idx(sideX, y)]) == 0u)
+        {
+            uint tmp = _Grid[idx];
+            _Grid[idx] = _Grid[Idx(sideX, y)];
+            _Grid[Idx(sideX, y)] = tmp;
+        }
+    }
+    else if (_OpMode == 2) // RenderToTexture
+    {
+        ivec2 px = ivec2(x, y);
+        uint cell = _Grid[Idx(x, y)];
+        uint mat = GetId(cell);
+        uint life = GetLife(cell);
+
+        vec4 col = vec4(20.0 / 255.0, 22.0 / 255.0, 28.0 / 255.0, 1.0); // EMPTY
+
+        if (mat == 1u) // STONE
+        {
+            float v = (float(life) / 255.0) * 0.14 - 0.07;
+            col = vec4(clamp(vec3(90.0 / 255.0, 95.0 / 255.0, 105.0 / 255.0) + v, 0.0, 1.0), 1.0);
+        }
+        else if (mat == 2u) // SAND
+        {
+            float shade = float(life) / 255.0;
+            vec3 darkSand  = vec3(198.0 / 255.0, 158.0 / 255.0, 78.0 / 255.0);
+            vec3 lightSand = vec3(248.0 / 255.0, 218.0 / 255.0, 130.0 / 255.0);
+            col = vec4(mix(darkSand, lightSand, shade), 1.0);
+        }
+        else if (mat == 3u) col = vec4(45.0 / 255.0, 135.0 / 255.0, 245.0 / 255.0, 1.0); // WATER
+        else if (mat == 4u) col = (life == 1u)
+            ? vec4(85.0 / 255.0, 52.0 / 255.0, 28.0 / 255.0, 1.0)
+            : vec4(130.0 / 255.0, 82.0 / 255.0, 45.0 / 255.0, 1.0); // WOOD
+        else if (mat == 5u) col = (life > 40u)
+            ? vec4(1.0, 215.0 / 255.0, 60.0 / 255.0, 1.0)
+            : vec4(245.0 / 255.0, 85.0 / 255.0, 30.0 / 255.0, 1.0); // FIRE
+        else if (mat == 6u) col = vec4(215.0 / 255.0, 230.0 / 255.0, 245.0 / 255.0, 1.0); // STEAM
+        else if (mat == 7u) col = vec4(65.0 / 255.0, 68.0 / 255.0, 75.0 / 255.0, 1.0);   // SMOKE
+        else if (mat == 8u) col = vec4(65.0 / 255.0, 255.0 / 255.0, 75.0 / 255.0, 1.0);  // ACID
+
+        vec3 light = imageLoad(_LightTex, px).rgb;
+        if (mat != 5u && mat != 8u)
+        {
+            col.rgb *= light;
+        }
+
+        imageStore(_ResultTex, px, col);
+    }
+}

@@ -1,0 +1,119 @@
+#version 450 core
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, binding = 0) buffer GridBuffer {
+    uint _Grid[];
+};
+
+uniform uint _Width;
+uniform uint _Height;
+uniform uint _Frame;
+uniform ivec2 _BlockOffset;
+
+uint GetId(uint cell) { return cell & 0xFFu; }
+uint GetLife(uint cell) { return (cell >> 8) & 0xFFu; }
+uint PackCell(uint id, uint life) { return (id & 0xFFu) | ((life & 0xFFu) << 8); }
+uint Idx(int x, int y) { return uint(y) * _Width + uint(x); }
+
+void SwapCells(int x1, int y1, int x2, int y2)
+{
+    uint i1 = Idx(x1, y1);
+    uint i2 = Idx(x2, y2);
+    uint tmp = _Grid[i1];
+    _Grid[i1] = _Grid[i2];
+    _Grid[i2] = tmp;
+}
+
+float RandFloat(int x, int y, uint salt)
+{
+    uint s = uint(x) + uint(y) * 374761393u + _Frame * 668265263u + salt * 1442695041u;
+    s ^= 2747636419u; s *= 2654435769u; s ^= s >> 16;
+    return float(s & 0x00FFFFFFu) / 16777216.0;
+}
+
+bool CanDissolve(uint id)
+{
+    return id == 1u || id == 2u || id == 4u;
+}
+
+void main()
+{
+    int bx = int(gl_GlobalInvocationID.x) * 2 + _BlockOffset.x;
+    int by = int(gl_GlobalInvocationID.y) * 2 + _BlockOffset.y;
+    if (bx < 0 || by < 0 || bx + 1 >= int(_Width) || by + 1 >= int(_Height)) return;
+
+    int firstX = (RandFloat(bx, by, 1u) < 0.5) ? 0 : 1;
+
+    for (int ly = 0; ly <= 1; ly++)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            int lx = (i == 0) ? firstX : (1 - firstX);
+            int x = bx + lx;
+            int y = by + ly;
+            uint idx = Idx(x, y);
+            uint cell = _Grid[idx];
+
+            if (GetId(cell) != 8u) continue;
+            uint charges = GetLife(cell);
+
+            bool dissolvedSomething = false;
+            for (int oy = 0; oy <= 1; oy++)
+            {
+                for (int ox = 0; ox <= 1; ox++)
+                {
+                    if (ox == lx && oy == ly) continue;
+                    int nx = bx + ox;
+                    int ny = by + oy;
+                    uint nIdx = Idx(nx, ny);
+                    uint nId = GetId(_Grid[nIdx]);
+
+                    float dissolveChance = (nId == 1u) ? 0.08 : 0.25;
+
+                    if (CanDissolve(nId) && RandFloat(nx, ny, 2u) < dissolveChance)
+                    {
+                        _Grid[nIdx] = (RandFloat(nx, ny, 3u) < 0.4)
+                            ? PackCell(7u, uint(60.0 + RandFloat(nx, ny, 4u) * 50.0))
+                            : PackCell(0u, 0u);
+
+                        if (charges <= 1u)
+                        {
+                            _Grid[idx] = PackCell(7u, uint(70.0 + RandFloat(x, y, 5u) * 60.0));
+                            dissolvedSomething = true;
+                        }
+                        else
+                        {
+                            charges--;
+                            _Grid[idx] = PackCell(8u, charges);
+                        }
+                        break;
+                    }
+                }
+                if (dissolvedSomething) break;
+            }
+
+            if (dissolvedSomething || GetId(_Grid[idx]) != 8u) continue;
+
+            if (ly == 1)
+            {
+                if (GetId(_Grid[Idx(x, by)]) == 0u)
+                {
+                    SwapCells(x, y, x, by);
+                    continue;
+                }
+                int diagX = bx + (1 - lx);
+                if (GetId(_Grid[Idx(diagX, by)]) == 0u)
+                {
+                    SwapCells(x, y, diagX, by);
+                    continue;
+                }
+            }
+
+            int sideX = bx + (1 - lx);
+            if (GetId(_Grid[Idx(sideX, y)]) == 0u)
+            {
+                SwapCells(x, y, sideX, y);
+            }
+        }
+    }
+}

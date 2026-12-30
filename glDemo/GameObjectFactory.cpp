@@ -4,7 +4,7 @@
 #include <assert.h>
 #include "SandSimGO.h"
 #include "PlayerGO.h"
-
+#include "WandGO.h"
 using std::string;
 
 GameObject* GameObjectFactory::makeNewGO(string _type)
@@ -25,6 +25,10 @@ GameObject* GameObjectFactory::makeNewGO(string _type)
 	else if (_type == "PLAYER")
 	{
 		return new PlayerGO();
+	}
+	else if (_type == "WAND")
+	{
+		return new WandGO();
 	}
 	else
 	{

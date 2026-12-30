@@ -1,0 +1,77 @@
+#version 450 core
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, binding = 0) buffer GridBuffer {
+    uint _Grid[];
+};
+
+uniform uint _Width;
+uniform uint _Height;
+uniform uint _Frame;
+uniform ivec2 _BlockOffset;
+
+uint GetId(uint cell) { return cell & 0xFFu; }
+uint GetLife(uint cell) { return (cell >> 8) & 0xFFu; }
+uint PackCell(uint id, uint life) { return (id & 0xFFu) | ((life & 0xFFu) << 8); }
+uint Idx(int x, int y) { return uint(y) * _Width + uint(x); }
+
+float RandFloat(int x, int y, uint salt)
+{
+    uint s = uint(x) + uint(y) * 374761393u + _Frame * 668265263u + salt * 1442695041u;
+    s ^= 2747636419u; s *= 2654435769u; s ^= s >> 16;
+    return float(s & 0x00FFFFFFu) / 16777216.0;
+}
+
+void main()
+{
+    int bx = int(gl_GlobalInvocationID.x) * 2 + _BlockOffset.x;
+    int by = int(gl_GlobalInvocationID.y) * 2 + _BlockOffset.y;
+    if (bx < 0 || by < 0 || bx + 1 >= int(_Width) || by + 1 >= int(_Height)) return;
+
+    for (int ly = 0; ly <= 1; ly++)
+    {
+        for (int lx = 0; lx <= 1; lx++)
+        {
+            int x = bx + lx;
+            int y = by + ly;
+            uint idx = Idx(x, y);
+            uint cell = _Grid[idx];
+            if (GetId(cell) != 4u) continue; 
+
+        
+            uint moisture = GetLife(cell);
+
+            for (int oy = 0; oy <= 1; oy++)
+            {
+                for (int ox = 0; ox <= 1; ox++)
+                {
+                    if (ox == lx && oy == ly) continue;
+                    int nx = bx + ox;
+                    int ny = by + oy;
+                    uint nIdx = Idx(nx, ny);
+                    uint nId = GetId(_Grid[nIdx]);
+
+                    if (nId == 3u && moisture == 0u && RandFloat(x, y, 1u) < 0.05)
+                    {
+                        _Grid[idx] = PackCell(4u, 1u);
+                        moisture = 1u;
+                    }
+                    else if (nId == 5u) 
+                    {
+                        if (moisture == 1u && RandFloat(x, y, 2u) < 0.12)
+                        {
+                            _Grid[idx] = PackCell(4u, 0u);
+                            _Grid[nIdx] = PackCell(6u, uint(140.0 + RandFloat(nx, ny, 3u) * 80.0));
+                            moisture = 0u;
+                        }
+                        else if (moisture == 0u && RandFloat(x, y, 4u) < 0.08)
+                        {
+                            _Grid[idx] = PackCell(5u, uint(45.0 + RandFloat(x, y, 5u) * 40.0));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
